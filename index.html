@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>ClearRead AI — പേഴ്സണൽ റീഡിംഗ് അസിസ്റ്റന്റ്</title>
+
+  <!-- Dyslexia-friendly fonts: Lexend (English) + Noto Sans Malayalam -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      /* Warm, low-glare dyslexia-friendly light theme */
+      --bg: #F8F5EE;
+      --surface: #FFFFFF;
+      --surface-soft: #F1ECE1;
+      --text: #1E293B;
+      --text-muted: #556277;
+      --border: #E2DACB;
+      --primary: #1D4ED8;
+      --primary-soft: #DBEAFE;
+      --accent: #0F766E;
+      --accent-soft: #CCFBF1;
+      --warn: #B45309;
+      --warn-soft: #FEF3C7;
+      --danger: #B91C1C;
+      --danger-soft: #FEE2E2;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius: 18px;
+      --font-main: 'Noto Sans Malayalam', 'Lexend', system-ui, -apple-system, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0F141D;
+      --surface: #18202C;
+      --surface-soft: #222C3C;
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --border: #2B3648;
+      --primary: #3B82F6;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --accent: #14B8A6;
+      --accent-soft: rgba(20, 184, 166, 0.18);
+      --warn: #F59E0B;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-main);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      letter-spacing: 0.015em;
+      min-height: 100vh;
+      padding-bottom: 90px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0 18px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 22px;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    /* Quick Action Buttons */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .quick-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px 8px;
+      border-radius: 15px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: var(--font-main);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.3;
+      transition: all 0.15s ease;
+    }
+
+    .quick-btn.primary-action {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .quick-btn:active {
+      transform: scale(0.96);
+    }
+
+    .quick-btn span.emoji {
+      font-size: 1.45rem;
+    }
+
+    /* Textarea */
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-main);
+      font-size: 1rem;
+      line-height: 1.65;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+    }
+
+    /* File Preview */
+    .file-preview {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      margin-top: 12px;
+    }
+
+    .file-preview.show {
+      display: flex;
+    }
+
+    .file-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .file-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .file-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .clear-file {
+      background: transparent;
+      border: none;
+      color: var(--danger);
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px;
+    }
+
+    /* Analyze Button */
+    .analyze-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-main {
+      flex: 1;
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, var(--primary), #2563EB);
+      color: #fff;
+      font-family: var(--font-main);
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(29, 78, 216, 0.28);
+      transition: transform 0.12s ease, opacity 0.15s;
+    }
+
+    .btn-main:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-main:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: var(--font-main);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Loader */
+    .loader {
+      display: none;
+      text-align: center;
+      padding: 28px 16px;
+    }
+
+    .loader.show {
+      display: block;
+    }
+
+    .spinner {
+      width: 42px;
+      height: 42px;
+      border: 4px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Audio Player Bar */
+    .audio-bar {
+      background: linear-gradient(135deg, #0F172A, #1E3A8A);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+    }
+
+    .audio-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .audio-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .audio-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .play-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      background: #10B981;
+      color: #fff;
+      font-family: var(--font-main);
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .play-btn.playing {
+      background: #F59E0B;
+      color: #111827;
+    }
+
+    .stop-btn {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-family: var(--font-main);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .speed-select {
+      padding: 11px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-family: var(--font-main);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .speed-select option {
+      color: #111;
+    }
+
+    /* Result Sections */
+    .results-wrap {
+      display: none;
+    }
+
+    .results-wrap.show {
+      display: block;
+    }
+
+    .result-doc-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 0 0 14px;
+      color: var(--primary);
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--primary);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-card.actions {
+      border-left-color: var(--accent);
+    }
+
+    .section-card.highlights {
+      border-left-color: var(--warn);
+    }
+
+    .section-card.dates {
+      border-left-color: #7C3AED;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-speak-btn {
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: var(--font-main);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .summary-text {
+      font-size: 1.04rem;
+      line-height: 1.85;
+      margin: 0;
+    }
+
+    .clean-list {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .clean-list li {
+      margin-bottom: 10px;
+      font-size: 1rem;
+      line-height: 1.75;
+    }
+
+    .clean-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Date Item & Calendar Sync */
+    .date-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .date-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .date-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #7C3AED;
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .date-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin: 2px 0 4px;
+    }
+
+    .date-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin: 0 0 10px;
+    }
+
+    .cal-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cal-btn {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-main);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cal-btn.google {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Status / Alert Banner */
+    .alert {
+      display: none;
+      padding: 14px 16px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+
+    .alert.info {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid var(--warn);
+    }
+
+    /* History */
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .history-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .history-time {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-main);
+      font-size: 0.95rem;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+    }
+
+    .help-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .help-text a {
+      color: var(--primary);
+    }
+
+    .hidden-input {
+      display: none;
+    }
+
+    .empty-note {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">🎧</div>
+        <div>
+          <h1>ClearRead AI</h1>
+          <p>കേൾക്കാം • മനസ്സിലാക്കാം • തീരുമാനമെടുക്കാം</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggle" title="തീം മാറ്റുക">🌙</button>
+        <button class="icon-btn" id="settingsBtn" title="സെറ്റിംഗ്സ്">⚙️</button>
+      </div>
+    </header>
+
+    <div id="apiAlert" class="alert info">
+      ആദ്യമായി ഉപയോഗിക്കുന്നതിന് മുമ്പ് മുകളിലെ <strong>⚙️ (Settings)</strong> ബട്ടണിൽ ക്ലിക്ക് ചെയ്ത് നിങ്ങളുടെ സൗജന്യ <strong>Gemini API Key</strong> നൽകുക.
+    </div>
+
+    <div id="errorAlert" class="alert error"></div>
+
+    <!-- Input Card -->
+    <div class="card">
+      <div class="quick-grid">
+        <button class="quick-btn primary-action" id="pasteBtn">
+          <span class="emoji">📋</span>
+          <span>പേസ്റ്റ് &<br>വായിക്കുക</span>
+        </button>
+        <button class="quick-btn" id="cameraBtn">
+          <span class="emoji">📷</span>
+          <span>മെമ്മോ<br>സ്കാൻ</span>
+        </button>
+        <button class="quick-btn" id="uploadBtn">
+          <span class="emoji">📄</span>
+          <span>PDF /<br>ഫോട്ടോ</span>
+        </button>
+      </div>
+
+      <input type="file" id="cameraInput" class="hidden-input" accept="image/*" capture="environment" />
+      <input type="file" id="fileInput" class="hidden-input" accept="image/*,application/pdf" />
+
+      <textarea id="textInput" placeholder="ഇമെയിൽ, വാട്സ്ആപ്പ് മെസ്സേജ്, അല്ലെങ്കിൽ മെമ്മോ ഇവിടെ പേസ്റ്റ് ചെയ്യുക..."></textarea>
+
+      <div id="filePreview" class="file-preview">
+        <div class="file-info">
+          <div id="fileThumb" class="file-thumb">📄</div>
+          <div id="fileName" class="file-name"></div>
+        </div>
+        <button class="clear-file" id="clearFileBtn" title="നീക്കം ചെയ്യുക">✕</button>
+      </div>
+
+      <div class="analyze-row">
+        <button class="btn-main" id="analyzeBtn">
+          <span>✨ മലയാളത്തിൽ സമ്മറൈസ് ചെയ്യുക</span>
+        </button>
+        <button class="btn-secondary" id="clearAllBtn" title="ക്ലിയർ ചെയ്യുക">🗑️</button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div id="loader" class="card loader">
+      <div class="spinner"></div>
+      <div style="font-weight: 700;">വിശകലനം ചെയ്യുന്നു...</div>
+      <div style="font-size: 0.88rem; color: var(--text-muted); margin-top: 4px;">പ്രധാന പോയിന്റുകളും തീയതികളും തയ്യാറാക്കുകയാണ്</div>
+    </div>
+
+    <!-- Results -->
+    <div id="resultsWrap" class="results-wrap">
+      <!-- Audio Bar -->
+      <div class="audio-bar">
+        <div class="audio-top">
+          <div class="audio-title">🎧 ഓഡിയോ സമ്മറി (മലയാളം)</div>
+          <span id="audioStatus" style="font-size: 0.8rem; opacity: 0.85;">തയ്യാർ</span>
+        </div>
+        <div class="audio-controls">
+          <button class="play-btn" id="playAllBtn">▶️ കേൾക്കുക</button>
+          <button class="stop-btn" id="stopAudioBtn">⏹️ നിർത്തുക</button>
+          <select class="speed-select" id="speedSelect" title="വേഗത">
+            <option value="0.85">0.85x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.15">1.15x</option>
+            <option value="1.3">1.3x</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="docTitle" class="result-doc-title"></div>
+
+      <!-- 1. Summary -->
+      <div class="section-card">
+        <div class="section-header">
+          <h2>📌 എന്താണ് പ്രധാന വിഷയം?</h2>
+          <button class="mini-speak-btn" onclick="speakSection('summary')">🔊 കേൾക്കാം</button>
+        </div>
+        <p id="summaryText" class="summary-text"></p>
+      </div>
+
+      <!-- 2. Actions / Decisions -->
+      <div class="section-card actions">
+        <div class="section-header">
+          <h2>✅ എടുക്കേണ്ട തീരുമാനങ്ങൾ / ആക്ഷനുകൾ</h2>
+          <button class="mini-speak-btn" onclick="speakSection('actions')">🔊 കേൾക്കാം</button>
+        </div>
+        <ul id="actionsList" class="clean-list"></ul>
+      </div>
+
+      <!-- 3. Important Dates + Calendar Sync -->
+      <div class="section-card dates">
+        <div class="section-header">
+          <h2>📅 പ്രധാന തീയതികൾ & കലണ്ടർ സിങ്ക്</h2>
+        </div>
+        <div id="datesContainer"></div>
+      </div>
+
+      <!-- 4. Key Highlights -->
+      <div class="section-card highlights">
+        <div class="section-header">
+          <h2>⚠️ പ്രത്യേകം ശ്രദ്ധിക്കേണ്ട കാര്യങ്ങൾ</h2>
+          <button class="mini-speak-btn" onclick="speakSection('highlights')">🔊 കേൾക്കാം</button>
+        </div>
+        <ul id="highlightsList" class="clean-list"></ul>
+      </div>
+    </div>
+
+    <!-- Recent History -->
+    <div class="card" id="historyCard" style="display: none;">
+      <div class="section-header" style="margin-bottom: 12px;">
+        <h2 style="font-size: 0.98rem;">🕒 അടുത്തിടെ പരിശോധിച്ചവ</h2>
+        <button class="mini-speak-btn" id="clearHistoryBtn">ക്ലിയർ</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>⚙️ സെറ്റിംഗ്സ്</h2>
+      <div class="field">
+        <label for="apiKeyInput">Gemini API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off" />
+        <div class="help-text">
+          സൗജന്യ API Key ലഭിക്കാൻ <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a> സന്ദർശിക്കുക. ഈ Key നിങ്ങളുടെ ഫോണിൽ മാത്രമേ സേവ് ആകൂ.
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="modelSelect">AI മോഡൽ</label>
+        <select id="modelSelect">
+          <option value="gemini-3.8-flash">Gemini 3.8 Flash (ഏറ്റവും പുതിയതും വേഗതയേറിയതും)</option>
+          <option value="gemini-2.5-pro">Gemini 2.5 Pro (കൂടുതൽ വിശദമായത്)</option>
+        </select>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div style="font-weight: 600; font-size: 0.92rem;">ഓട്ടോ-പ്ലേ ഓഡിയോ</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">സമ്മറി വന്നാലുടൻ ഇയർബഡ്സിൽ വായിച്ചു തുടങ്ങുക</div>
+        </div>
+        <input type="checkbox" id="autoPlayCheck" style="width: 22px; height: 22px; accent-color: var(--primary);" />
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-top: 18px;">
+        <button class="btn-main" id="saveSettingsBtn">സേവ് ചെയ്യുക</button>
+        <button class="btn-secondary" id="closeSettingsBtn">അടയ്ക്കുക</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Dynamic PWA Manifest so single-file GitHub Pages works as installable app
+    (function setupPWA() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#1D4ED8"/><path d="M52 104v-8a44 44 0 0 1 88 0v8" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/><rect x="40" y="98" width="22" height="42" rx="10" fill="#FFFFFF"/><rect x="130" y="98" width="22" height="42" rx="10" fill="#FFFFFF"/></svg>`;
+        const manifest = {
+          name: "ClearRead AI — പേഴ്സണൽ റീഡിംഗ് അസിസ്റ്റന്റ്",
+          short_name: "ClearRead AI",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#0F141D",
+          theme_color: "#1D4ED8",
+          icons: [{
+            src: "data:image/svg+xml;base64," + btoa(iconSvg),
+            sizes: "192x192",
+            type: "image/svg+xml"
+          }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {
+        console.warn('Manifest setup skipped:', e);
+      }
+    })();
+
+    // State
+    let selectedFile = null; // { base64, mimeType, name }
+    let currentResult = null;
+    let speechQueue = [];
+    let isSpeaking = false;
+    let isPaused = false;
+
+    // DOM Elements
+    const textInput = document.getElementById('textInput');
+    const pasteBtn = document.getElementById('pasteBtn');
+    const cameraBtn = document.getElementById('cameraBtn');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const cameraInput = document.getElementById('cameraInput');
+    const fileInput = document.getElementById('fileInput');
+    const filePreview = document.getElementById('filePreview');
+    const fileThumb = document.getElementById('fileThumb');
+    const fileName = document.getElementById('fileName');
+    const clearFileBtn = document.getElementById('clearFileBtn');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const loader = document.getElementById('loader');
+    const resultsWrap = document.getElementById('resultsWrap');
+    const apiAlert = document.getElementById('apiAlert');
+    const errorAlert = document.getElementById('errorAlert');
+    const settingsModal = document.getElementById('settingsModal');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const modelSelect = document.getElementById('modelSelect');
+    const autoPlayCheck = document.getElementById('autoPlayCheck');
+    const playAllBtn = document.getElementById('playAllBtn');
+    const stopAudioBtn = document.getElementById('stopAudioBtn');
+    const speedSelect = document.getElementById('speedSelect');
+    const audioStatus = document.getElementById('audioStatus');
+    const themeToggle = document.getElementById('themeToggle');
+
+    // Load saved settings & theme
+    function init() {
+      const savedTheme = localStorage.getItem('cr_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      themeToggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+      apiKeyInput.value = localStorage.getItem('cr_api_key') || '';
+      let savedModel = localStorage.getItem('cr_model') || 'gemini-3.8-flash';
+      if (savedModel === 'gemini-2.5-flash' || savedModel === 'gemini-2.0-flash') {
+        savedModel = 'gemini-3.8-flash';
+        localStorage.setItem('cr_model', savedModel);
+      }
+      modelSelect.value = savedModel;
+      autoPlayCheck.checked = localStorage.getItem('cr_autoplay') === 'true';
+      speedSelect.value = localStorage.getItem('cr_speed') || '1.0';
+
+      checkApiKeyAlert();
+      renderHistory();
+
+      // Preload voices on Android Chrome
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => {
+          window.speechSynthesis.getVoices();
+        };
+      }
+    }
+
+    function checkApiKeyAlert() {
+      const hasKey = !!(localStorage.getItem('cr_api_key') || '').trim();
+      apiAlert.classList.toggle('show', !hasKey);
+    }
+
+    function showError(msg) {
+      errorAlert.textContent = msg;
+      errorAlert.classList.add('show');
+    }
+
+    function hideError() {
+      errorAlert.classList.remove('show');
+    }
+
+    // Theme toggle
+    themeToggle.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('cr_theme', next);
+      themeToggle.textContent = next === 'dark' ? '☀️' : '🌙';
+    });
+
+    // Settings modal
+    document.getElementById('settingsBtn').addEventListener('click', () => {
+      settingsModal.classList.add('show');
+    });
+
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+      settingsModal.classList.remove('show');
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      localStorage.setItem('cr_api_key', apiKeyInput.value.trim());
+      localStorage.setItem('cr_model', modelSelect.value);
+      localStorage.setItem('cr_autoplay', autoPlayCheck.checked ? 'true' : 'false');
+      checkApiKeyAlert();
+      settingsModal.classList.remove('show');
+    });
+
+    speedSelect.addEventListener('change', () => {
+      localStorage.setItem('cr_speed', speedSelect.value);
+    });
+
+    // One-Tap Paste & Analyze
+    pasteBtn.addEventListener('click', async () => {
+      hideError();
+      try {
+        const clipText = await navigator.clipboard.readText();
+        if (!clipText || !clipText.trim()) {
+          showError('ക്ലിപ്പ്ബോർഡിൽ കോപ്പി ചെയ്ത ടെക്സ്റ്റ് ഒന്നും കണ്ടെത്തിയില്ല.');
+          return;
+        }
+        textInput.value = clipText.trim();
+        analyzeContent();
+      } catch (err) {
+        showError('ക്ലിപ്പ്ബോർഡ് ആക്സസ് അനുവദിച്ചിട്ടില്ല. താഴെയുള്ള ബോക്സിൽ നേരിട്ട് പേസ്റ്റ് ചെയ്യുക.');
+        textInput.focus();
+      }
+    });
+
+    // File / Camera handling
+    cameraBtn.addEventListener('click', () => cameraInput.click());
+    uploadBtn.addEventListener('click', () => fileInput.click());
+
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      hideError();
+
+      if (file.size > 15 * 1024 * 1024) {
+        showError('ഫയൽ വലുപ്പം 15 MB-ൽ കുറവായിരിക്കണം.');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        const base64 = dataUrl.split(',')[1];
+        selectedFile = {
+          base64,
+          mimeType: file.type || 'image/jpeg',
+          name: file.name
+        };
+
+        fileName.textContent = file.name;
+        if (file.type.startsWith('image/')) {
+          fileThumb.innerHTML = `<img src="${dataUrl}" class="file-thumb" alt="preview" />`;
+        } else {
+          fileThumb.textContent = '📄';
+        }
+        filePreview.classList.add('show');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    cameraInput.addEventListener('change', handleFileSelect);
+    fileInput.addEventListener('change', handleFileSelect);
+
+    clearFileBtn.addEventListener('click', () => {
+      selectedFile = null;
+      cameraInput.value = '';
+      fileInput.value = '';
+      filePreview.classList.remove('show');
+    });
+
+    clearAllBtn.addEventListener('click', () => {
+      stopSpeech();
+      textInput.value = '';
+      selectedFile = null;
+      cameraInput.value = '';
+      fileInput.value = '';
+      filePreview.classList.remove('show');
+      resultsWrap.classList.remove('show');
+      hideError();
+    });
+
+    // Analyze with Gemini API
+    analyzeBtn.addEventListener('click', analyzeContent);
+
+    async function analyzeContent() {
+      hideError();
+      stopSpeech();
+
+      const apiKey = (localStorage.getItem('cr_api_key') || '').trim();
+      if (!apiKey) {
+        settingsModal.classList.add('show');
+        showError('ദയവായി ആദ്യം നിങ്ങളുടെ Gemini API Key സെറ്റിംഗ്സിൽ നൽകുക.');
+        return;
+      }
+
+      const text = textInput.value.trim();
+      if (!text && !selectedFile) {
+        showError('ദയവായി ഒരു ടെക്സ്റ്റ് പേസ്റ്റ് ചെയ്യുകയോ, മെമ്മോയുടെ ഫോട്ടോ/PDF അപ്‌ലോഡ് ചെയ്യുകയോ ചെയ്യുക.');
+        return;
+      }
+
+      let model = localStorage.getItem('cr_model') || 'gemini-3.8-flash';
+      if (model === 'gemini-2.5-flash' || model === 'gemini-2.0-flash') {
+        model = 'gemini-3.8-flash';
+        localStorage.setItem('cr_model', model);
+      }
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      const systemPrompt = `You are a personal executive reading assistant for a busy Marketing Manager in Kerala who prefers clear, structured, easy-to-understand Malayalam summaries.
+Today's date is ${todayStr}.
+Analyze the provided email, WhatsApp message, memo image, or PDF carefully.
+Return ONLY a valid JSON object (no markdown fences, no extra commentary) with this exact structure:
+{
+  "title": "Short clear title in Malayalam (max 8 words)",
+  "summary": "Clear, simple, natural spoken-style Malayalam summary explaining what this message/document is about in 2-4 easy sentences.",
+  "actions": [
+    "Clear action item or decision the user needs to take, in simple Malayalam."
+  ],
+  "highlights": [
+    "Important numbers, names, rules, warnings, or deadlines to pay attention to, in simple Malayalam."
+  ],
+  "dates": [
+    {
+      "date": "YYYY-MM-DD",
+      "time": "HH:MM (24-hour format, or empty string if no time mentioned)",
+      "title": "Short event title (English or Malayalam)",
+      "details": "Short explanation in Malayalam"
+    }
+  ],
+  "speech_script": "A smooth, natural Malayalam audio script combining the summary, key actions, and any important dates so it sounds great when read aloud through earbuds. Keep sentences short and clear. Avoid special symbols or bullet characters."
+}
+Rules:
+- If no actions are required, return an empty array for "actions".
+- If no dates or deadlines are mentioned, return an empty array for "dates".
+- Resolve relative dates like 'tomorrow' or 'next Monday' using today's date (${todayStr}).
+- Keep Malayalam natural, respectful, and very easy to listen to.`;
+
+      const parts = [{ text: systemPrompt }];
+      if (text) {
+        parts.push({ text: "Content to analyze:\n" + text });
+      }
+      if (selectedFile) {
+        parts.push({
+          inline_data: {
+            mime_type: selectedFile.mimeType,
+            data: selectedFile.base64
+          }
+        });
+      }
+
+      loader.classList.add('show');
+      resultsWrap.classList.remove('show');
+      analyzeBtn.disabled = true;
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: {
+              temperature: 0.2,
+              responseMimeType: "application/json"
+            }
+          })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data?.error?.message || 'API കണക്ഷനിൽ പിശക് സംഭവിച്ചു.');
+        }
+
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          throw new Error('ഉത്തരം ലഭിച്ചില്ല. ഒരിക്കൽ കൂടി ശ്രമിക്കുക.');
+        }
+
+        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+        const parsed = JSON.parse(cleaned);
+
+        currentResult = parsed;
+        renderResult(parsed);
+        saveToHistory(parsed);
+
+        if (localStorage.getItem('cr_autoplay') === 'true') {
+          speakText(parsed.speech_script || parsed.summary);
+        }
+      } catch (err) {
+        showError('പിശക്: ' + err.message);
+      } finally {
+        loader.classList.remove('show');
+        analyzeBtn.disabled = false;
+      }
+    }
+
+    // Render Result
+    function renderResult(res) {
+      document.getElementById('docTitle').textContent = res.title || 'സമ്മറി';
+      document.getElementById('summaryText').textContent = res.summary || 'വിവരങ്ങൾ ലഭ്യമല്ല.';
+
+      // Actions
+      const actionsList = document.getElementById('actionsList');
+      actionsList.innerHTML = '';
+      if (res.actions && res.actions.length > 0) {
+        res.actions.forEach(item => {
+          const li = document.createElement('li');
+          li.textContent = item;
+          actionsList.appendChild(li);
+        });
+      } else {
+        actionsList.innerHTML = '<p class="empty-note">പ്രത്യേക ആക്ഷനുകളോ തീരുമാനങ്ങളോ ഇതിൽ ആവശ്യമില്ല.</p>';
+      }
+
+      // Highlights
+      const highlightsList = document.getElementById('highlightsList');
+      highlightsList.innerHTML = '';
+      if (res.highlights && res.highlights.length > 0) {
+        res.highlights.forEach(item => {
+          const li = document.createElement('li');
+          li.textContent = item;
+          highlightsList.appendChild(li);
+        });
+      } else {
+        highlightsList.innerHTML = '<p class="empty-note">പ്രത്യേക ഹൈലൈറ്റുകൾ ഒന്നും ഇല്ല.</p>';
+      }
+
+      // Dates + Calendar Sync
+      const datesContainer = document.getElementById('datesContainer');
+      datesContainer.innerHTML = '';
+      if (res.dates && res.dates.length > 0) {
+        res.dates.forEach((d, idx) => {
+          const item = document.createElement('div');
+          item.className = 'date-item';
+
+          const gcalUrl = buildGoogleCalendarUrl(d);
+          const timeLabel = d.time ? ` • ${d.time}` : '';
+
+          item.innerHTML = `
+            <div class="date-badge">📅 ${escapeHtml(d.date)}${escapeHtml(timeLabel)}</div>
+            <div class="date-title">${escapeHtml(d.title || 'പ്രധാന ഇവന്റ്')}</div>
+            <p class="date-desc">${escapeHtml(d.details || '')}</p>
+            <div class="cal-btns">
+              <a class="cal-btn google" href="${gcalUrl}" target="_blank" rel="noopener">📆 Google Calendar-ൽ ചേർക്കുക</a>
+              <button class="cal-btn" onclick="downloadICS(${idx})">📲 Samsung / .ics ഫയൽ</button>
+            </div>
+          `;
+          datesContainer.appendChild(item);
+        });
+      } else {
+        datesContainer.innerHTML = '<p class="empty-note">പ്രധാന തീയതികളോ ഡെഡ്‌ലൈനുകളോ ഇതിൽ കണ്ടെത്തിയില്ല.</p>';
+      }
+
+      resultsWrap.classList.add('show');
+      resultsWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Calendar helpers
+    function formatCalDate(dateStr, timeStr) {
+      const cleanDate = (dateStr || '').replace(/-/g, '');
+      if (!/^\d{8}$/.test(cleanDate)) return null;
+
+      if (timeStr && /^\d{2}:\d{2}$/.test(timeStr)) {
+        const [hh, mm] = timeStr.split(':');
+        const start = `${cleanDate}T${hh}${mm}00`;
+        const endHour = String((parseInt(hh, 10) + 1) % 24).padStart(2, '0');
+        const end = `${cleanDate}T${endHour}${mm}00`;
+        return { start, end, allDay: false };
+      } else {
+        // All-day event
+        const dt = new Date(dateStr + 'T00:00:00');
+        dt.setDate(dt.getDate() + 1);
+        const nextDate = dt.toISOString().split('T')[0].replace(/-/g, '');
+        return { start: cleanDate, end: nextDate, allDay: true };
+      }
+    }
+
+    function buildGoogleCalendarUrl(d) {
+      const fmt = formatCalDate(d.date, d.time);
+      const params = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: d.title || 'Reminder',
+        details: d.details || ''
+      });
+      if (fmt) {
+        params.set('dates', `${fmt.start}/${fmt.end}`);
+      }
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
+    window.downloadICS = function(idx) {
+      if (!currentResult || !currentResult.dates || !currentResult.dates[idx]) return;
+      const d = currentResult.dates[idx];
+      const fmt = formatCalDate(d.date, d.time);
+      if (!fmt) return;
+
+      const dtStartLine = fmt.allDay ? `DTSTART;VALUE=DATE:${fmt.start}` : `DTSTART:${fmt.start}`;
+      const dtEndLine = fmt.allDay ? `DTEND;VALUE=DATE:${fmt.end}` : `DTEND:${fmt.end}`;
+
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//ClearRead AI//Personal Assistant//EN',
+        'BEGIN:VEVENT',
+        dtStartLine,
+        dtEndLine,
+        `SUMMARY:${(d.title || 'Reminder').replace(/\n/g, ' ')}`,
+        `DESCRIPTION:${(d.details || '').replace(/\n/g, ' ')}`,
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${(d.title || 'event').replace(/[^a-z0-9]/gi, '_')}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    };
+
+    // Text-to-Speech (Chunked for reliable Malayalam playback on Android/Earbuds)
+    function getMalayalamVoice() {
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.find(v => v.lang.toLowerCase().startsWith('ml')) ||
+             voices.find(v => v.name.toLowerCase().includes('malayalam')) ||
+             null;
+    }
+
+    function splitIntoChunks(text) {
+      const sentences = text.split(/(?<=[.!?।])\s+|\n+/).filter(s => s.trim().length > 0);
+      const chunks = [];
+      let current = '';
+      for (const s of sentences) {
+        if ((current + ' ' + s).length > 160) {
+          if (current) chunks.push(current.trim());
+          current = s;
+        } else {
+          current = current ? current + ' ' + s : s;
+        }
+      }
+      if (current) chunks.push(current.trim());
+      return chunks;
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showError('ഈ ബ്രൗസറിൽ വോയിസ് റീഡിംഗ് സപ്പോർട്ട് ഇല്ല.');
+        return;
+      }
+      stopSpeech();
+      if (!text || !text.trim()) return;
+
+      speechQueue = splitIntoChunks(text);
+      isSpeaking = true;
+      isPaused = false;
+      updateAudioUI('വായിക്കുന്നു...', true);
+      playNextChunk();
+    }
+
+    function playNextChunk() {
+      if (!isSpeaking || speechQueue.length === 0) {
+        stopSpeech();
+        return;
+      }
+      const chunk = speechQueue.shift();
+      const utter = new SpeechSynthesisUtterance(chunk);
+      utter.lang = 'ml-IN';
+      utter.rate = parseFloat(speedSelect.value) || 1.0;
+
+      const mlVoice = getMalayalamVoice();
+      if (mlVoice) utter.voice = mlVoice;
+
+      utter.onend = () => {
+        if (isSpeaking && !isPaused) {
+          playNextChunk();
+        }
+      };
+      utter.onerror = () => {
+        stopSpeech();
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopSpeech() {
+      isSpeaking = false;
+      isPaused = false;
+      speechQueue = [];
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      updateAudioUI('തയ്യാർ', false);
+    }
+
+    function updateAudioUI(statusText, active) {
+      audioStatus.textContent = statusText;
+      playAllBtn.classList.toggle('playing', active);
+      playAllBtn.textContent = active ? (isPaused ? '▶️ തുടരുക' : '⏸️ നിർത്തിവെക്കുക') : '▶️ കേൾക്കുക';
+    }
+
+    playAllBtn.addEventListener('click', () => {
+      if (!currentResult) return;
+      if (isSpeaking && !isPaused) {
+        window.speechSynthesis.pause();
+        isPaused = true;
+        updateAudioUI('താൽക്കാലികമായി നിർത്തി', true);
+      } else if (isSpeaking && isPaused) {
+        window.speechSynthesis.resume();
+        isPaused = false;
+        updateAudioUI('വായിക്കുന്നു...', true);
+      } else {
+        const fullScript = currentResult.speech_script ||
+          `${currentResult.summary || ''}. ${(currentResult.actions || []).join('. ')}`;
+        speakText(fullScript);
+      }
+    });
+
+    stopAudioBtn.addEventListener('click', stopSpeech);
+
+    window.speakSection = function(section) {
+      if (!currentResult) return;
+      if (section === 'summary') {
+        speakText(currentResult.summary);
+      } else if (section === 'actions') {
+        const txt = (currentResult.actions || []).join('. ');
+        speakText(txt || 'പ്രത്യേക ആക്ഷനുകൾ ഒന്നും ഇല്ല.');
+      } else if (section === 'highlights') {
+        const txt = (currentResult.highlights || []).join('. ');
+        speakText(txt || 'പ്രത്യേക ഹൈലൈറ്റുകൾ ഒന്നും ഇല്ല.');
+      }
+    };
+
+    // Local History
+    function saveToHistory(res) {
+      let history = JSON.parse(localStorage.getItem('cr_history') || '[]');
+      history.unshift({
+        id: Date.now(),
+        time: new Date().toLocaleString('ml-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+        data: res
+      });
+      history = history.slice(0, 10);
+      localStorage.setItem('cr_history', JSON.stringify(history));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const history = JSON.parse(localStorage.getItem('cr_history') || '[]');
+      const card = document.getElementById('historyCard');
+      const list = document.getElementById('historyList');
+      if (history.length === 0) {
+        card.style.display = 'none';
+        return;
+      }
+      card.style.display = 'block';
+      list.innerHTML = '';
+      history.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML = `
+          <div>
+            <div class="history-title">${escapeHtml(item.data.title || 'സമ്മറി')}</div>
+            <div class="history-time">${escapeHtml(item.time)}</div>
+          </div>
+          <span>›</span>
+        `;
+        div.addEventListener('click', () => {
+          stopSpeech();
+          currentResult = item.data;
+          renderResult(item.data);
+        });
+        list.appendChild(div);
+      });
+    }
+
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+      localStorage.removeItem('cr_history');
+      renderHistory();
+    });
+
+    init();
+  </script>
+</body>
+</html>
